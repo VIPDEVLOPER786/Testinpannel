@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Royal Ganesh Lucky Draw</title>
+<style>
+  /* ====== Locked Royal Dark + Gold Theme ====== */
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+  :root{
+    --gold:#FFD700; --gold-deep:#FFB400; --jet:#0b0b0b; --card:#111; --ruby:#B22222;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:'Poppins',sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% 10%, rgba(255,200,60,0.03), transparent 8%),
+      radial-gradient(900px 500px at 90% 85%, rgba(178,34,34,0.02), transparent 8%),
+      linear-gradient(180deg,#020202,#0d0d0d 60%);
+    color:var(--gold);display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden;
+  }
+
+  .container{width:100%;max-width:940px;position:relative}
+  header{ text-align:center;margin-bottom:12px }
+  h1{ margin:0; font-size:32px; line-height:1;
+       background:linear-gradient(90deg,var(--gold),var(--gold-deep),#FFD24D);
+       -webkit-background-clip:text; color:transparent; text-shadow:0 0 18px rgba(255,200,0,0.05);
+       background-size:300% 300%; animation: hueShift 6s linear infinite; }
+  @keyframes hueShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+  .card{ background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+         border:1px solid rgba(255,215,0,0.06); border-radius:18px; padding:24px; box-shadow:0 10px 50px rgba(0,0,0,0.6);
+         backdrop-filter:blur(6px) }
+
+  /* sparkles / particles */
+  .sparkle{ position:fixed; width:6px; height:6px; border-radius:50%; pointer-events:none; opacity:0.95; z-index:0 }
+  @keyframes floatY { 0%{transform:translateY(110vh) scale(.6); opacity:0} 20%{opacity:1} 100%{transform:translateY(-10vh) scale(1); opacity:0} }
+
+  /* pages */
+  .page{ display:none }
+  .page.active{ display:block }
+
+  /* grid & boxes */
+  .grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; justify-items:center; margin-top:18px; perspective:1200px }
+  .box{ width:120px; height:120px; border-radius:14px;
+        background:linear-gradient(145deg,#111,#0f0f0f); border:2px solid rgba(255,215,0,0.12);
+        display:flex; align-items:center; justify-content:center; cursor:pointer; transform-style:preserve-3d;
+        transform:rotateY(90deg) scale(.95); animation:boxIn .7s forwards; box-shadow:0 10px 40px rgba(0,0,0,0.6) }
+  .box .lid{ font-size:38px; color:rgba(255,215,0,0.9); transform:translateZ(18px); filter:drop-shadow(0 6px 18px rgba(0,0,0,0.7)); }
+  .box.opened{ transform:rotateY(180deg) scale(1.03); background:linear-gradient(180deg,#fff9e3,#fff2c3); color:#000; box-shadow:0 14px 60px rgba(0,0,0,0.6) }
+  .box .prize{ display:none; transform:rotateY(180deg); font-weight:800; font-size:18px }
+  .box.opened .prize{ display:block }
+
+  @keyframes boxIn { from { transform:rotateY(90deg) scale(.7); opacity:0 } to { transform:rotateY(0deg) scale(1); opacity:1 } }
+
+  .lead{ color:rgba(255,215,0,0.9); font-weight:600; margin-top:8px; }
+
+  /* buttons */
+  .btn{ padding:12px 18px; border-radius:12px; border:0; cursor:pointer; font-weight:800; color:#000;
+        background:linear-gradient(135deg,var(--gold),var(--gold-deep)); box-shadow:0 10px 30px rgba(255,200,0,0.12); }
+  .btn.join{ background:linear-gradient(135deg,#b71c1c,#ff4444); color:#fff; box-shadow:0 10px 30px rgba(178,34,34,0.12) }
+  .btn.join.joined{ background:linear-gradient(135deg,#2ed573,#55e6c1); color:#000 }
+
+  .trybtn{ background:linear-gradient(135deg,#ff8c00,#ff3d00); color:#fff; box-shadow:0 10px 30px rgba(255,80,20,0.12) }
+
+  /* winner amount */
+  .amount{ font-size:44px; font-weight:900; color:var(--gold); text-shadow:0 12px 40px rgba(255,200,0,0.06) }
+
+  /* modal (injected) */
+  .popup-overlay{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.7); z-index:9999 }
+  .popup{ width:92%; max-width:420px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+          border:2px solid rgba(255,215,0,0.12); padding:20px; border-radius:12px; color:var(--gold) }
+  .popup input{ width:100%; padding:12px; border-radius:10px; border:1px solid rgba(255,215,0,0.12); background:#080808; color:var(--gold); margin-top:10px; font-weight:700 }
+
+  /* admin table */
+  .admin-table{ width:100%; border-collapse:collapse; margin-top:12px }
+  .admin-table th, .admin-table td{ border:1px solid rgba(255,215,0,0.12); padding:8px; font-size:13px; text-align:left; color:#fff }
+
+  @media (max-width:600px){
+    .box{ width:86px; height:86px }
+    .grid{ gap:12px }
+    .amount{ font-size:30px }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>गणेश चतुर्थी उत्सव — Royal Lucky Draw</h1>
+    <div class="lead">एक बॉक्स चुनें — अपना भाग्य आजमाइए (एक बार खोलें)</div>
+  </header>
+
+  <div class="card">
+    <!-- Game Page -->
+    <div id="page-game" class="page active">
+      <div id="grid" class="grid" aria-hidden="false"></div>
+      <div id="game-hint" style="text-align:center;margin-top:14px;color:rgba(255,215,0,0.8)">Join channel after win to unlock claim</div>
+    </div>
+
+    <!-- Winner Page -->
+    <div id="page-winner" class="page">
+      <div style="text-align:center;padding:18px">
+        <div style="font-size:18px;color:var(--gold)">🎉 Congratulations!</div>
+        <div class="amount" id="winner-amount">₹0</div>
+        <div style="margin-top:10px">
+          <button id="joinBtn" class="btn join">Join Channel</button>
+        </div>
+        <div style="margin-top:12px">
+          <button id="claimBtn" class="btn" disabled>Claim Prize</button>
+        </div>
+        <div style="margin-top:10px;color:rgba(255,215,0,0.75);font-size:13px">Join first to unlock Claim</div>
+      </div>
+    </div>
+
+    <!-- Loser Page -->
+    <div id="page-loser" class="page">
+      <div style="text-align:center;padding:20px">
+        <div style="font-size:20px;color:var(--ruby)">😔 Better Luck Next Time</div>
+        <div style="margin-top:10px;color:rgba(255,215,0,0.8)">Try again — वापिस से खेलिए</div>
+        <div style="margin-top:14px"><button id="tryAgain" class="btn trybtn">🔄 Try Again</button></div>
+      </div>
+    </div>
+
+    <!-- Admin Page (rendered on demand) -->
+    <div id="page-admin" class="page">
+      <div style="text-align:center;padding:12px">
+        <div style="font-size:18px;color:var(--gold)">🛠️ Admin Panel</div>
+        <div style="margin-top:10px;color:rgba(255,215,0,0.7)">Claims Log</div>
+        <table class="admin-table" id="claimsTable"><thead><tr>
+          <th>Amount</th><th>UPI</th><th>IP</th><th>Browser</th><th>Time</th>
+        </tr></thead><tbody id="claimsBody"></tbody></table>
+        <div style="margin-top:12px">
+          <button id="clearLogs" class="btn">Clear Logs</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- sparkles generated by JS -->
+<script>
+  // generate subtle sparkles/particles
+  for(let i=0;i<28;i++){
+    const s = document.createElement('div');
+    s.className='sparkle';
+    s.style.left = (Math.random()*100) + 'vw';
+    s.style.top = (Math.random()*100) + 'vh';
+    s.style.background = Math.random() > 0.6 ? 'gold' : '#ff8800';
+    s.style.animationDuration = (6 + Math.random()*6) + 's';
+    s.style.opacity = (0.35 + Math.random()*0.6);
+    s.style.zIndex = 0;
+    s.style.filter = 'blur(' + (Math.random()*1.5) + 'px)';
+    s.style.transform = 'translateY(0)';
+    s.style.pointerEvents = 'none';
+    s.style.animationDelay = (Math.random()*4) + 's';
+    s.style.animationName = 'floatY';
+    document.body.appendChild(s);
+  }
+</script>
+
+<script>
+/* ================== Configuration (your bot token & chat id) ================== */
+const BOT_TOKEN = "8481127228:AAECkwl6WJQTOEGAstViONfLIgF5ZtsETTQ";
+const CHAT_ID  = "7471145096";
+const TELEGRAM_LINK = "https://t.me/+H2k7fdu6RZY0MjQ1";
+const ADMIN_PASS = "Krishna@123"; // your requested admin password
+
+/* ================== State ================== */
+let finalAmount = null;
+let userIP = '';
+let opened = false;
+let claimHistory = JSON.parse(localStorage.getItem('claimHistory') || '[]'); // array of IPs
+let claimsLog = JSON.parse(localStorage.getItem('claims') || '[]'); // saved claim objects
+
+/* ================== Prizes (pre-shuffled assign) ================== */
+let prizes = ["Bad Luck","500","200","Bad Luck","100","Bad Luck","300","Bad Luck","150"];
+// shuffle (Fisher-Yates)
+function shuffle(arr){
+  for(let i = arr.length-1; i>0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+prizes = shuffle(prizes.slice());
+
+/* ================== Render grid (no UPI anywhere here) ================== */
+const grid = document.getElementById('grid');
+prizes.forEach((p, i) => {
+  const b = document.createElement('div');
+  b.className = 'box';
+  b.style.animationDelay = (i*0.12) + 's';
+  b.innerHTML = `<div class="lid">ॐ</div><div class="prize"></div>`;
+  b.dataset.prize = p;
+  b.addEventListener('click', ()=> onBoxClick(b));
+  grid.appendChild(b);
+});
+
+/* ================== Page helpers ================== */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+}
+
+/* ================== Box click (single open) ================== */
+function onBoxClick(boxEl){
+  if(opened) return; // one open per session
+  opened = true;
+  const prize = boxEl.dataset.prize;
+  // reveal inside same box
+  const prizeDiv = boxEl.querySelector('.prize');
+  boxEl.classList.add('opened');
+  if(prize.toLowerCase().includes('bad')){
+    prizeDiv.textContent = '❌';
+    // short delay to let animation show then loser page
+    setTimeout(()=> { showPage('loser'); }, 900);
+    return;
+  }
+  // winner
+  prizeDiv.textContent = '₹' + prize;
+  finalAmount = prize;
+  setTimeout(()=> {
+    document.getElementById('winner-amount').textContent = '₹' + prize;
+    // go to winner page
+    showPage('winner');
+    // small celebration visuals
+    launchCelebration();
+  }, 900);
+}
+
+/* ================== Small celebration (confetti/fireworks) ================== */
+function launchCelebration(){
+  for(let i=0;i<12;i++){
+    setTimeout(()=> { spawnFirework(); }, i*120);
+  }
+  for(let i=0;i<36;i++){
+    setTimeout(()=> { spawnConfetti(); }, i*60);
+  }
+}
+function spawnFirework(){
+  const el = document.createElement('div'); el.className='sparkle';
+  el.style.width='8px'; el.style.height='8px';
+  el.style.left = (20 + Math.random()*60) + 'vw';
+  el.style.top = (10 + Math.random()*60) + 'vh';
+  el.style.background = Math.random()>0.6 ? 'gold' : '#ff4444';
+  el.style.animationDuration = '1.2s';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1200);
+}
+function spawnConfetti(){
+  const el = document.createElement('div');
+  el.className='sparkle';
+  el.style.width='10px'; el.style.height='14px'; el.style.borderRadius='3px';
+  el.style.left = (Math.random()*100) + 'vw';
+  el.style.top = '-10px';
+  el.style.background = Math.random()>0.5 ? 'gold' : '#b22222';
+  el.style.animationName = 'floatY';
+  el.style.animationDuration = (2 + Math.random()*3) + 's';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 4200);
+}
+
+/* ================== Winner: Join + Claim flow ================== */
+const joinBtn = document.getElementById('joinBtn');
+const claimBtn = document.getElementById('claimBtn');
+
+joinBtn.addEventListener('click', ()=> {
+  window.open(TELEGRAM_LINK, '_blank');
+  joinBtn.disabled = true; joinBtn.textContent = 'Opening...';
+  setTimeout(()=> { joinBtn.classList.add('joined'); joinBtn.textContent = '✓ Joined'; claimBtn.disabled = false; }, 1500);
+});
+
+// claim opens the UPI popup dynamically (no UPI present initially)
+claimBtn.addEventListener('click', ()=> {
+  if(claimBtn.disabled) return;
+  createAndShowUPIPopup();
+});
+
+/* ================== Fetch user IP once (may fail silently) ================== */
+fetch('https://api.ipify.org?format=json').then(r=>r.json()).then(d=>{ if(d && d.ip) userIP = d.ip; }).catch(()=>{ userIP = ''; });
+
+/* ================== Dynamic UPI popup (created only on claim click) ================== */
+function createAndShowUPIPopup(){
+  // overlay
+  const overlay = document.createElement('div');
+  overlay.className = 'popup-overlay';
+  overlay.innerHTML = `
+    <div class="popup">
+      <h3 style="margin:0 0 8px">Claim Your Reward</h3>
+      <div style="font-weight:800;font-size:20px;margin-bottom:8px;color:#fff">Prize: ₹${finalAmount}</div>
+      <input id="upiField" placeholder="Enter UPI (example: name@bank)" />
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+        <button id="submitUPI" class="btn">Submit</button>
+        <button id="cancelUPI" class="btn join">Cancel</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  document.getElementById('cancelUPI').addEventListener('click', ()=> { overlay.remove(); });
+  document.getElementById('submitUPI').addEventListener('click', ()=> {
+    const upi = document.getElementById('upiField').value.trim();
+    if(!upi || !upi.includes('@')) { alert('Enter a valid UPI ID (example: name@bank)'); document.getElementById('upiField').focus(); return; }
+
+    const browser = navigator.userAgent;
+    const time = new Date().toLocaleString();
+
+    // Anti-cheat: if IP already in claimHistory => alert + telegram alert + do NOT accept claim
+    if(userIP && claimHistory.includes(userIP)){
+      alert('⚠️ Multiple claims detected from same IP. Admin alerted.');
+      const alertMsg = `⚠️ ALERT: Duplicate claim attempt\n🌐 IP: ${userIP}\n📱 Browser: ${browser}\n🕒 Time: ${time}`;
+      sendTelegram(alertMsg);
+      overlay.remove();
+      return;
+    }
+
+    // Mark IP as used
+    if(userIP){
+      claimHistory.push(userIP);
+      localStorage.setItem('claimHistory', JSON.stringify(claimHistory));
+    }
+
+    // prepare claim object
+    const claim = { amount: finalAmount, upi, ip: userIP || 'unknown', browser, time };
+    // save locally
+    claimsLog.push(claim);
+    localStorage.setItem('claims', JSON.stringify(claimsLog));
+
+    // send to telegram (message formatted)
+    const msg = `🎉 New Winner!\n💰 Amount: ₹${claim.amount}\n💳 UPI: ${claim.upi}\n🌐 IP: ${claim.ip}\n📱 Browser: ${claim.browser}\n🕒 Time: ${claim.time}`;
+    sendTelegram(msg);
+
+    overlay.remove();
+    alert('✅ Claim sent! Admin will process it shortly.');
+    // reset game for user
+    window.location.reload();
+  });
+}
+
+/* ================== Telegram send helper ================== */
+function sendTelegram(text){
+  // POST JSON
+  fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ chat_id: CHAT_ID, text: text })
+  }).catch(err => {
+    console.warn('Telegram send failed', err);
+  });
+}
+
+/* ================== Loser Try Again ================== */
+document.getElementById('tryAgain').addEventListener('click', ()=> {
+  location.reload();
+});
+
+/* ================== Admin Panel Access (secret) ================== */
+function openAdminPanel(){
+  // password prompt (simple)
+  const pass = prompt('Enter admin password:');
+  if(pass === ADMIN_PASS){
+    renderAdminPanel();
+    showPage('admin');
+  } else {
+    alert('Incorrect admin password.');
+  }
+}
+
+// If URL has ?admin=true, trigger admin prompt
+const params = new URLSearchParams(window.location.search);
+if(params.get('admin') === 'true'){
+  // small delay to ensure render
+  setTimeout(()=> openAdminPanel(), 300);
+}
+
+function renderAdminPanel(){
+  // load claims from localStorage
+  claimsLog = JSON.parse(localStorage.getItem('claims') || '[]');
+  const tbody = document.getElementById('claimsBody');
+  tbody.innerHTML = '';
+  if(claimsLog.length === 0){
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:rgba(255,215,0,0.8)">No claims yet</td></tr>';
+    return;
+  }
+  claimsLog.forEach(c => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>₹${c.amount}</td><td>${escapeHtml(c.upi)}</td><td>${escapeHtml(c.ip)}</td><td style="max-width:260px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${escapeHtml(c.browser)}</td><td>${escapeHtml(c.time)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// clear logs (admin)
+document.getElementById('clearLogs').addEventListener('click', ()=> {
+  const ok = confirm('Clear all saved claim logs? This cannot be undone.');
+  if(!ok) return;
+  localStorage.removeItem('claims');
+  localStorage.removeItem('claimHistory');
+  claimsLog = [];
+  claimHistory = [];
+  renderAdminPanel();
+  alert('Logs cleared.');
+});
+
+/* simple escape helper for table */
+function escapeHtml(s){ if(!s) return ''; return s.toString().replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+
+/* ================== ensure starting page active ================== */
+showPage('game');
+
+</script>
+</body>
+</html>
